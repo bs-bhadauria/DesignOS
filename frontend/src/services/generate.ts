@@ -1,4 +1,4 @@
-import api from "./api";
+import { API_BASE_URL } from "./api";
 
 export interface GenerateRequest {
   prompt: string;
@@ -24,13 +24,22 @@ export async function generateDocument(
     });
   }
 
-  const response = await fetch("http://127.0.0.1:8001/api/v1/generate", {
+  const response = await fetch(`${API_BASE_URL}/api/v1/generate`, {
     method: "POST",
     body: formData,
   });
 
   if (!response.ok) {
-    throw new Error(`Server returned ${response.status}: ${await response.text()}`);
+    let detail = `Server returned ${response.status}`;
+    try {
+      const errJson = await response.json();
+      if (errJson?.detail) {
+        detail = errJson.detail;
+      }
+    } catch {
+      // Fallback to status message if body is not JSON
+    }
+    throw new Error(detail);
   }
 
   const result = await response.json();

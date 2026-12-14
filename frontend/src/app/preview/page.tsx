@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 
 export default function PreviewPage() {
-  const [htmlContent, setHtmlContent] = useState<string | null>(null);
-
-  useEffect(() => {
-    const savedHtml = localStorage.getItem("previewHtml");
-    if (savedHtml) {
-      setHtmlContent(savedHtml);
-    } else {
-      setHtmlContent("<div style='padding: 20px; color: white;'>No preview available. Please generate a deck first.</div>");
-    }
-  }, []);
+  const htmlContent = useSyncExternalStore(
+    emptySubscribe,
+    () =>
+      localStorage.getItem("previewHtml") ||
+      "<div style='padding: 20px; color: white;'>No preview available. Please generate a deck first.</div>",
+    () => null
+  );
 
   if (htmlContent === null) {
     return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading preview...</div>;
@@ -22,6 +21,7 @@ export default function PreviewPage() {
     <iframe
       title="Generated Document Preview"
       srcDoc={htmlContent}
+      sandbox="allow-scripts"
       className="w-full h-screen border-none bg-slate-950"
     />
   );

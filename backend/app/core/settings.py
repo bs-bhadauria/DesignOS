@@ -40,6 +40,16 @@ class Settings(BaseSettings):
 
     REQUEST_TIMEOUT: int = 120
 
+    ALLOWED_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    MAX_UPLOAD_FILES: int = 8
+
+    MAX_FILE_SIZE_BYTES: int = 10 * 1024 * 1024
+
+    MAX_TOTAL_UPLOAD_BYTES: int = 25 * 1024 * 1024
+
+    MAX_PROMPT_LENGTH: int = 5000
+
     # ------------------------------------------------------------------
     # Prompt Configuration
     # ------------------------------------------------------------------

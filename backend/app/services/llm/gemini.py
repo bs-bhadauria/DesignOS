@@ -2,16 +2,19 @@ from google import genai
 
 from app.core.config import config
 
-from .base import BaseLLM
+from .base import BaseLLM, LLMCapabilities
 
 
 class GeminiLLM(BaseLLM):
     """
-    Gemini implementation of BaseLLM.
+    Gemini implementation of BaseLLM with native image and PDF support.
     """
 
-    def __init__(self, model: str):
-        super().__init__(model)
+    def __init__(self, model: str = "gemini-2.5-flash"):
+        super().__init__(
+            model=model,
+            capabilities=LLMCapabilities(supports_images=True, supports_pdf=True),
+        )
         self.client = genai.Client(
             api_key=config.settings.GEMINI_API_KEY,
         )
@@ -20,7 +23,6 @@ class GeminiLLM(BaseLLM):
         self,
         prompt: str | list,
     ) -> str:
-        
         contents = prompt
         if isinstance(prompt, list):
             contents = []
@@ -40,4 +42,4 @@ class GeminiLLM(BaseLLM):
             contents=contents,
         )
 
-        return response.text
+        return response.text or ""

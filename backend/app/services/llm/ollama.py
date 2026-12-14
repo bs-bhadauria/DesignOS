@@ -1,35 +1,56 @@
 import requests
-import json
 
-from .base import BaseLLM
+from .base import BaseLLM, LLMCapabilities
+
 
 class OllamaLLM(BaseLLM):
     """
     Local Ollama implementation of BaseLLM.
+    Supports base64 image arrays when configured with a vision-capable model (e.g. qwen2.5vl, gemma3).
     """
 
-    def __init__(self, model: str, base_url: str = "http://127.0.0.1:11434"):
-        super().__init__(model)
-        self.base_url = base_url
+    def __init__(
+        self,
+        model: str = "qwen2.5-coder:14b",
+        base_url: str = "http://127.0.0.1:11434",
+        supports_images: bool = False,
+        timeout: int = 120,
+    ):
+        super().__init__(
+            model=model,
+            capabilities=LLMCapabilities(supports_images=supports_images, supports_pdf=False),
+        )
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
 
     def generate(self, prompt: str | list) -> str:
-        # Extract text for basic LLMs
-        text_content = ""
+        text_parts: list[str] = []
+        images: list[str] = []
+
         if isinstance(prompt, list):
             for item in prompt:
                 if isinstance(item, str):
-                    text_content += item + "\n"
+                    text_parts.append(item)
+                elif (
+                    isinstance(item, dict)
+                    and self.capabilities.supports_images
+                    and "base64" in item
+                    and item.get("mime_type", "").startswith("image/")
+                ):
+                    images.append(item["base64"])
         else:
-            text_content = prompt
+            text_parts.append(prompt)
 
         url = f"{self.base_url}/api/generate"
-        payload = {
+        payload: dict = {
             "model": self.model,
-            "prompt": text_content,
-            "stream": False
+            "prompt": "\n".join(text_parts),
+            "stream": False,
         }
-        
-        response = requests.post(url, json=payload)
+        if images:
+            payload["images"] = images
+
+        response = requests.post(url, json=payload, timeout=self.timeout)
         response.raise_for_status()
-        
+
         return response.json().get("response", "")

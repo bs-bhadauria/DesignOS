@@ -2,10 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
+from app.core.config import config
 
 app = FastAPI(
     title="DesignOS API",
-    version="0.1.0",
+    version="0.2.0",
     description="AI Native Document Operating System",
 )
 
@@ -13,14 +14,17 @@ app = FastAPI(
 # CORS Configuration
 # ---------------------------------------------------
 
+allowed_origins = [
+    origin.strip()
+    for origin in config.settings.ALLOWED_ORIGINS.split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 

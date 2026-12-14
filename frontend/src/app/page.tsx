@@ -15,6 +15,7 @@ export default function Home() {
   const [files, setFiles] = useState<File[]>([]);
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [response, setResponse] =
     useState<GenerateResponse | null>(null);
@@ -24,6 +25,7 @@ export default function Home() {
     try {
 
       setLoading(true);
+      setError(null);
 
       const result =
         await generateDocument({
@@ -36,9 +38,10 @@ export default function Home() {
         localStorage.setItem("previewHtml", result.html);
       }
 
-    } catch (error) {
+    } catch (err) {
 
-      console.error(error);
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Failed to generate document.");
 
     } finally {
 
@@ -64,6 +67,12 @@ export default function Home() {
           onGenerate={handleGenerate}
           loading={loading}
         />
+
+        {error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
         <ResponseCard
           response={response}

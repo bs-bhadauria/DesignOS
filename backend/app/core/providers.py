@@ -8,6 +8,10 @@ class Provider(str, Enum):
 
     GEMINI = "gemini"
 
+    GROQ = "groq"
+
+    OLLAMA = "ollama"
+
     OPENAI = "openai"
 
     ANTHROPIC = "anthropic"
@@ -19,6 +23,8 @@ class Provider(str, Enum):
 
 SUPPORTED_PROVIDERS = {
     Provider.GEMINI,
+    Provider.GROQ,
+    Provider.OLLAMA,
     Provider.OPENAI,
     Provider.ANTHROPIC,
     Provider.DEEPSEEK,
